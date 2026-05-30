@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS HUB - Premium Roblox Scripts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            min-height: 100vh;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #00f5ff, #ff00ff, #00f5ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s linear infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 245, 255, 0.3);
+        }
+        
+        .glow-button {
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.8);
+        }
+        
+        .owner-panel {
+            display: none;
+        }
+        
+        .owner-panel.active {
+            display: block;
+        }
+        
+        .editable {
+            border: 2px dashed transparent;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .editable:hover {
+            border-color: #00f5ff;
+            background: rgba(0, 245, 255, 0.1);
+        }
+        
+        .editable:focus {
+            outline: none;
+            border-color: #ff00ff;
+            background: rgba(255, 0, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/50 backdrop-blur-lg border-b border-cyan-500/30 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-bolt text-cyan-400 text-2xl"></i>
+                    <span class="gradient-text font-bold text-xl">NEXUS HUB</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-300 hover:text-cyan-400 transition">Home</a>
+                    <a href="#scripts" class="text-gray-300 hover:text-cyan-400 transition">Scripts</a>
+                    <a href="#executor" class="text-gray-300 hover:text-cyan-400 transition">Executor</a>
+                    <a href="#discord" class="text-gray-300 hover:text-cyan-400 transition">Discord</a>
+                </div>
+                <button class="md:hidden text-cyan-400">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="gradient-text">✨ NEXUS HUB ✨</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 editable" contenteditable="false">
+                Premium Roblox Scripts - Join Discord for Keys & Support
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#scripts" class="glow-button bg-gradient-to-r from-cyan-500 to-blue-500 px-8 py-3 rounded-full font-semibold hover:from-cyan-400 hover:to-blue-400 transition">
+                    View Scripts
+                </a>
+                <a href="https://discord.gg/NSQVk9rvhf" class="bg-gradient-to-r from-purple-500 to-pink-500 px-8 py-3 rounded-full font-semibold hover:from-purple-400 hover:to-pink-400 transition">
+                    <i class="fab fa-discord mr-2"></i>Join Discord
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts Section -->
+    <section id="scripts" class="py-20 px-4 bg-black/30">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 gradient-text">🎮 Available Roblox Scripts</h2>
+            <p class="text-gray-400 text-center mb-12 editable" contenteditable="false">Premium scripts for your favorite Roblox games</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="scripts-container">
+                <!-- Script cards will be added here by owner -->
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-cyan-500/30 card-hover transition-all duration-300 cursor-pointer" onclick="openModal(this)" data-script-name="Script Name" data-description="Description here" data-tag="KEYLESS" data-script-code="-- Your script code here" data-color="cyan" data-is-premium="false" data-access-code="">
+                    <div class="text-3xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold text-cyan-400 mb-2">Script Name</h3>
+                    <p class="text-gray-400 mb-4">Description here</p>
+                    <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">KEYLESS</span>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-purple-500/30 card-hover transition-all duration-300 cursor-pointer" onclick="openModal(this)" data-script-name="Script Name" data-description="Description here" data-tag="MEMBERS ONLY" data-script-code="-- Your script code here" data-color="purple" data-is-premium="false" data-access-code="">
+                    <div class="text-3xl mb-4">⚡</div>
+                    <h3 class="text-xl font-bold text-purple-400 mb-2">Script Name</h3>
+                    <p class="text-gray-400 mb-4">Description here</p>
+                    <span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-sm">MEMBERS ONLY</span>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-pink-500/30 card-hover transition-all duration-300 cursor-pointer" onclick="openModal(this)" data-script-name="Script Name" data-description="Description here" data-tag="KEYLESS" data-script-code="-- Your script code here" data-color="pink" data-is-premium="false" data-access-code="">
+                    <div class="text-3xl mb-4">🔥</div>
+                    <h3 class="text-xl font-bold text-pink-400 mb-2">Script Name</h3>
+                    <p class="text-gray-400 mb-4">Description here</p>
+                    <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">KEYLESS</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discord Section -->
+    <section id="discord" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 gradient-text">💬 Join Our Discord Community</h2>
+            <p class="text-gray-400 text-center mb-12 editable" contenteditable="false">Get script keys, support, and updates!</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-black/30 rounded-xl p-6 border border-purple-500/30 text-center">
+                    <i class="fas fa-key text-4xl text-purple-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Get Script Keys</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Join Discord to receive keys for premium scripts</p>
+                </div>
+                
+                <div class="bg-black/30 rounded-xl p-6 border border-cyan-500/30 text-center">
+                    <i class="fas fa-headset text-4xl text-cyan-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">24/7 Support</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Ping for bugs and support anytime</p>
+                </div>
+                
+                <div class="bg-black/30 rounded-xl p-6 border border-green-500/30 text-center">
+                    <i class="fas fa-bell text-4xl text-green-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Script Updates</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Get notified about new scripts and updates</p>
+                </div>
+                
+                <div class="bg-black/30 rounded-xl p-6 border border-pink-500/30 text-center">
+                    <i class="fas fa-users text-4xl text-pink-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Active Community</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Connect with other Roblox script users</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <a href="https://discord.gg/NSQVk9rvhf" class="inline-block bg-gradient-to-r from-purple-600 to-pink-600 px-12 py-4 rounded-full font-bold text-lg hover:from-purple-500 hover:to-pink-500 transition glow-button">
+                    <i class="fab fa-discord mr-2"></i>Join Now
+                </a>
+                <p class="text-gray-400 mt-4 editable" contenteditable="false">When you join, you'll receive a key to unlock premium scripts!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Executor Section -->
+    <section id="executor" class="py-20 px-4 bg-black/30">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-4 gradient-text">⚡ Get The Best Executor</h2>
+            <p class="text-gray-400 text-center mb-12 editable" contenteditable="false">Powerful, Fast & Undetected - The #1 Roblox Executor</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-green-500/30">
+                    <i class="fas fa-shield-alt text-3xl text-green-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">100% Undetected</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Advanced anti-ban protection keeps you safe</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-yellow-500/30">
+                    <i class="fas fa-bolt text-3xl text-yellow-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Lightning Fast</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Execute scripts instantly with zero lag</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-cyan-500/30">
+                    <i class="fas fa-code text-3xl text-cyan-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Full Lua Support</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Compatible with all Roblox scripts</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-purple-500/30">
+                    <i class="fas fa-sync text-3xl text-purple-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Auto Updates</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Always up-to-date with latest patches</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-pink-500/30">
+                    <i class="fas fa-headset text-3xl text-pink-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">24/7 Support</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Premium customer support included</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-orange-500/30">
+                    <i class="fas fa-star text-3xl text-orange-400 mb-4"></i>
+                    <h3 class="font-bold mb-2">Premium Features</h3>
+                    <p class="text-gray-400 text-sm editable" contenteditable="false">Script hub, auto-execute & more</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-cyan-500/30">
+        <div class="max-w-7xl mx-auto text-center text-gray-400">
+            <p editable contenteditable="false">© 2026 NEXUS HUB - All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <!-- Script Modal -->
+    <div id="script-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cyan-500/30">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="modal-title" class="text-2xl font-bold gradient-text">Script Details</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div id="modal-content">
+                    <div id="premium-locked" class="hidden text-center py-8">
+                        <div class="text-6xl mb-4">🔒</div>
+                        <h4 class="text-2xl font-bold text-yellow-400 mb-4">Premium Script</h4>
+                        <p class="text-gray-300 mb-6">Enter the access code to view this script</p>
+                        <input type="text" id="access-code-input" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-yellow-500 focus:outline-none mb-4" placeholder="Enter access code">
+                        <button onclick="verifyAccessCode()" class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 py-3 rounded-lg font-semibold hover:from-yellow-500 hover:to-orange-500 transition">
+                            <i class="fas fa-unlock mr-2"></i>Unlock Script
+                        </button>
+                    </div>
+                    
+                    <div id="premium-unlocked">
+                        <div class="mb-4">
+                            <label class="block text-cyan-400 mb-2 font-semibold">Script Name</label>
+                            <div id="modal-script-name" class="text-white text-xl editable-modal bg-gray-700/50 rounded-lg p-3"></div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-cyan-400 mb-2 font-semibold">Description</label>
+                            <div id="modal-description" class="text-gray-300 editable-modal bg-gray-700/50 rounded-lg p-3"></div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-cyan-400 mb-2 font-semibold">Tag (KEYLESS, MEMBERS ONLY, etc.)</label>
+                            <div id="modal-tag" class="text-yellow-400 editable-modal bg-gray-700/50 rounded-lg p-3"></div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-cyan-400 mb-2 font-semibold">Script Code</label>
+                            <div id="modal-script-code" class="text-green-400 font-mono text-sm bg-gray-900 rounded-lg p-4 overflow-x-auto whitespace-pre-wrap editable-modal"></div>
+                        </div>
+                        
+                        <button id="modal-copy-btn" onclick="copyScript()" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 py-3 rounded-lg font-semibold hover:from-cyan-500 hover:to-blue-500 transition mb-3">
+                            <i class="fas fa-copy mr-2"></i>Copy Script
+                        </button>
+                        
+                        <button id="modal-save-btn" onclick="saveModalChanges()" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 py-3 rounded-lg font-semibold hover:from-green-500 hover:to-emerald-500 transition mb-3 hidden">
+                            <i class="fas fa-save mr-2"></i>Save Changes
+                        </button>
+                        
+                        <button id="modal-delete-btn" onclick="deleteCard()" class="w-full bg-gradient-to-r from-red-600 to-pink-600 py-3 rounded-lg font-semibold hover:from-red-500 hover:to-pink-500 transition hidden">
+                            <i class="fas fa-trash mr-2"></i>Delete Card
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Owner Panel -->
+    <section id="owner-panel" class="py-12 px-4 bg-gradient-to-r from-purple-900/50 to-pink-900/50 border-t-2 border-purple-500">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold gradient-text mb-2">🔐 Owner Mode</h2>
+                <p class="text-gray-400">Access to edit page content</p>
+            </div>
+            
+            <div id="owner-login">
+                <div class="bg-black/50 rounded-xl p-6 border border-purple-500/30">
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Owner Password</label>
+                        <input type="password" id="owner-password" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-purple-500 focus:outline-none" placeholder="Enter owner password">
+                    </div>
+                    <button onclick="loginOwner()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-lg font-semibold hover:from-purple-500 hover:to-pink-500 transition">
+                        Access Owner Mode
+                    </button>
+                </div>
+            </div>
+            
+            <div id="owner-controls" class="owner-panel">
+                <div class="bg-black/50 rounded-xl p-6 border border-purple-500/30">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <button onclick="toggleEditMode()" class="bg-gradient-to-r from-cyan-600 to-blue-600 py-3 rounded-lg font-semibold hover:from-cyan-500 hover:to-blue-500 transition">
+                            <i class="fas fa-edit mr-2"></i>Toggle Edit Mode
+                        </button>
+                        <button onclick="saveChanges()" class="bg-gradient-to-r from-green-600 to-emerald-600 py-3 rounded-lg font-semibold hover:from-green-500 hover:to-emerald-500 transition">
+                            <i class="fas fa-save mr-2"></i>Save Changes
+                        </button>
+                        <button onclick="addScriptCard()" class="bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-lg font-semibold hover:from-purple-500 hover:to-pink-500 transition">
+                            <i class="fas fa-plus mr-2"></i>Add Script Card
+                        </button>
+                        <button onclick="addPremiumScriptCard()" class="bg-gradient-to-r from-yellow-600 to-orange-600 py-3 rounded-lg font-semibold hover:from-yellow-500 hover:to-orange-500 transition">
+                            <i class="fas fa-crown mr-2"></i>Add Premium Script Card
+                        </button>
+                        <button onclick="logoutOwner()" class="bg-gradient-to-r from-red-600 to-orange-600 py-3 rounded-lg font-semibold hover:from-red-500 hover:to-orange-500 transition">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h3 class="font-bold mb-2 text-cyan-400">📝 Instructions</h3>
+                        <ul class="text-gray-300 text-sm space-y-2">
+                            <li>• Click "Toggle Edit Mode" to enable editing on all editable elements</li>
+                            <li>• Click on any text with a dashed border to edit it</li>
+                            <li>• Use "Add Script Card" to add new script cards</li>
+                            <li>• Click "Save Changes" to save all edits to Firebase (cloud)</li>
+                            <li>• Changes sync in real-time across all users!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyADgRg2vi_WKD0ZSFrweYc-q26j4G6aeC4",
+          authDomain: "nexushubv4-1e6b9.firebaseapp.com",
+          projectId: "nexushubv4-1e6b9",
+          storageBucket: "nexushubv4-1e6b9.firebasestorage.app",
+          messagingSenderId: "516272542674",
+          appId: "1:516272542674:web:f83431c0872d1db5ceae0b",
+          measurementId: "G-0M68F4EMZC"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let editMode = false;
+        const OWNER_PASSWORD = 'admin123'; // Change this to your desired password
+        
+        // Check if user is logged in as owner
+        function checkOwnerLogin() {
+            const isOwner = localStorage.getItem('isOwner');
+            if (isOwner === 'true') {
+                document.getElementById('owner-login').style.display = 'none';
+                document.getElementById('owner-controls').classList.add('active');
+            }
+            
+            // Load saved content
+            loadSavedContent();
+        }
+        
+        function loginOwner() {
+            const password = document.getElementById('owner-password').value;
+            if (password === OWNER_PASSWORD) {
+                localStorage.setItem('isOwner', 'true');
+                document.getElementById('owner-login').style.display = 'none';
+                document.getElementById('owner-controls').classList.add('active');
+                alert('Owner mode activated!');
+            } else {
+                alert('Incorrect password!');
+            }
+        }
+        
+        function logoutOwner() {
+            localStorage.removeItem('isOwner');
+            document.getElementById('owner-login').style.display = 'block';
+            document.getElementById('owner-controls').classList.remove('active');
+            if (editMode) {
+                toggleEditMode();
+            }
+        }
+        
+        function toggleEditMode() {
+            editMode = !editMode;
+            const editables = document.querySelectorAll('.editable');
+            editables.forEach(el => {
+                el.contentEditable = editMode;
+                if (editMode) {
+                    el.style.border = '2px dashed #00f5ff';
+                    el.style.background = 'rgba(0, 245, 255, 0.1)';
+                } else {
+                    el.style.border = '2px dashed transparent';
+                    el.style.background = 'transparent';
+                }
+            });
+        }
+        
+        async function saveChanges() {
+            const editables = document.querySelectorAll('.editable');
+            const content = {};
+            editables.forEach((el, index) => {
+                content[`editable_${index}`] = el.innerHTML;
+            });
+            
+            // Save scripts container HTML
+            content['scripts_container'] = document.getElementById('scripts-container').innerHTML;
+            
+            try {
+                await db.collection('pageContent').doc('main').set(content);
+                alert('Changes saved successfully to Firebase!');
+            } catch (error) {
+                console.error('Error saving to Firebase:', error);
+                console.error('Error details:', error.message, error.code);
+                alert('Error saving changes: ' + error.message);
+            }
+            
+            if (editMode) {
+                toggleEditMode();
+            }
+        }
+        
+        async function loadSavedContent() {
+            try {
+                const doc = await db.collection('pageContent').doc('main').get();
+                if (doc.exists) {
+                    const content = doc.data();
+                    const editables = document.querySelectorAll('.editable');
+                    editables.forEach((el, index) => {
+                        if (content[`editable_${index}`]) {
+                            el.innerHTML = content[`editable_${index}`];
+                        }
+                    });
+                    
+                    if (content['scripts_container']) {
+                        document.getElementById('scripts-container').innerHTML = content['scripts_container'];
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading from Firebase:', error);
+            }
+        }
+        
+        let currentCard = null;
+        let modalEditMode = false;
+
+        function openModal(card) {
+            currentCard = card;
+            const modal = document.getElementById('script-modal');
+            
+            // Get data from card
+            const scriptName = card.getAttribute('data-script-name') || 'Script Name';
+            const description = card.getAttribute('data-description') || 'Description here';
+            const tag = card.getAttribute('data-tag') || 'KEYLESS';
+            const scriptCode = card.getAttribute('data-script-code') || '-- Your script code here';
+            const isPremium = card.getAttribute('data-is-premium') === 'true';
+            
+            // Set modal content
+            document.getElementById('modal-script-name').textContent = scriptName;
+            document.getElementById('modal-description').textContent = description;
+            document.getElementById('modal-tag').textContent = tag;
+            document.getElementById('modal-script-code').textContent = scriptCode;
+            
+            // Check if owner mode is active
+            const isOwner = localStorage.getItem('isOwner') === 'true';
+            modalEditMode = isOwner;
+            
+            // Show/hide save and delete buttons based on owner mode
+            document.getElementById('modal-save-btn').classList.toggle('hidden', !isOwner);
+            document.getElementById('modal-delete-btn').classList.toggle('hidden', !isOwner);
+            
+            // Handle premium scripts
+            if (isPremium && !isOwner) {
+                document.getElementById('premium-locked').classList.remove('hidden');
+                document.getElementById('premium-unlocked').classList.add('hidden');
+                document.getElementById('access-code-input').value = '';
+            } else {
+                document.getElementById('premium-locked').classList.add('hidden');
+                document.getElementById('premium-unlocked').classList.remove('hidden');
+                
+                // Enable/disable editing in modal
+                const editables = document.querySelectorAll('.editable-modal');
+                editables.forEach(el => {
+                    el.contentEditable = isOwner;
+                    if (isOwner) {
+                        el.style.border = '2px dashed #00f5ff';
+                        el.style.background = 'rgba(0, 245, 255, 0.1)';
+                    } else {
+                        el.style.border = 'none';
+                        el.style.background = 'transparent';
+                    }
+                });
+            }
+            
+            // Show modal
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function verifyAccessCode() {
+            const inputCode = document.getElementById('access-code-input').value;
+            const correctCode = currentCard.getAttribute('data-access-code');
+            
+            if (inputCode === correctCode) {
+                document.getElementById('premium-locked').classList.add('hidden');
+                document.getElementById('premium-unlocked').classList.remove('hidden');
+                alert('Access granted!');
+            } else {
+                alert('Incorrect access code!');
+                document.getElementById('access-code-input').value = '';
+            }
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('script-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentCard = null;
+        }
+        
+        function copyScript() {
+            const scriptCode = document.getElementById('modal-script-code').textContent;
+            navigator.clipboard.writeText(scriptCode).then(() => {
+                alert('Script copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+        
+        async function saveModalChanges() {
+            if (!currentCard) return;
+            
+            // Get updated data from modal
+            const scriptName = document.getElementById('modal-script-name').textContent;
+            const description = document.getElementById('modal-description').textContent;
+            const tag = document.getElementById('modal-tag').textContent;
+            const scriptCode = document.getElementById('modal-script-code').textContent;
+            
+            // Get existing premium data
+            const isPremium = currentCard.getAttribute('data-is-premium') || 'false';
+            const accessCode = currentCard.getAttribute('data-access-code') || '';
+            const color = currentCard.getAttribute('data-color') || 'cyan';
+            
+            // Update card data attributes
+            currentCard.setAttribute('data-script-name', scriptName);
+            currentCard.setAttribute('data-description', description);
+            currentCard.setAttribute('data-tag', tag);
+            currentCard.setAttribute('data-script-code', scriptCode);
+            currentCard.setAttribute('data-is-premium', isPremium);
+            currentCard.setAttribute('data-access-code', accessCode);
+            currentCard.setAttribute('data-color', color);
+            
+            // Update card display
+            const cardTitle = currentCard.querySelector('h3');
+            const cardDesc = currentCard.querySelector('p');
+            const cardTag = currentCard.querySelector('span');
+            
+            cardTitle.textContent = scriptName;
+            cardDesc.textContent = description;
+            cardTag.textContent = tag;
+            
+            // Save to Firebase
+            await saveChanges();
+            
+            closeModal();
+        }
+        
+        async function deleteCard() {
+            if (!currentCard) return;
+            
+            if (confirm('Are you sure you want to delete this script card?')) {
+                currentCard.remove();
+                await saveChanges();
+                closeModal();
+            }
+        }
+
+        function addScriptCard() {
+            const container = document.getElementById('scripts-container');
+            const colors = ['cyan', 'purple', 'pink', 'green', 'yellow', 'orange'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const newCard = document.createElement('div');
+            newCard.className = `bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 border border-${randomColor}-500/30 card-hover transition-all duration-300 cursor-pointer`;
+            newCard.setAttribute('onclick', 'openModal(this)');
+            newCard.setAttribute('data-script-name', 'New Script');
+            newCard.setAttribute('data-description', 'Script description here');
+            newCard.setAttribute('data-tag', 'KEYLESS');
+            newCard.setAttribute('data-script-code', '-- Your script code here');
+            newCard.setAttribute('data-color', randomColor);
+            newCard.setAttribute('data-is-premium', 'false');
+            newCard.setAttribute('data-access-code', '');
+            newCard.innerHTML = `
+                <div class="text-3xl mb-4">🎮</div>
+                <h3 class="text-xl font-bold text-${randomColor}-400 mb-2">New Script</h3>
+                <p class="text-gray-400 mb-4">Script description here</p>
+                <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">KEYLESS</span>
+            `;
+            
+            container.appendChild(newCard);
+        }
+        
+        function addPremiumScriptCard() {
+            // Generate random access code
+            const accessCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            
+            const container = document.getElementById('scripts-container');
+            // Use orange/yellow for premium cards
+            const premiumColor = 'orange';
+            
+            const newCard = document.createElement('div');
+            newCard.className = `bg-gradient-to-br from-yellow-900/30 to-orange-900/30 rounded-xl p-6 border border-orange-500/50 card-hover transition-all duration-300 cursor-pointer shadow-lg shadow-orange-500/20`;
+            newCard.setAttribute('onclick', 'openModal(this)');
+            newCard.setAttribute('data-script-name', 'Premium Script');
+            newCard.setAttribute('data-description', 'Premium script description here');
+            newCard.setAttribute('data-tag', 'PREMIUM');
+            newCard.setAttribute('data-script-code', '-- Your premium script code here');
+            newCard.setAttribute('data-color', premiumColor);
+            newCard.setAttribute('data-is-premium', 'true');
+            newCard.setAttribute('data-access-code', accessCode);
+            newCard.innerHTML = `
+                <div class="text-3xl mb-4">👑</div>
+                <h3 class="text-xl font-bold text-orange-400 mb-2">Premium Script</h3>
+                <p class="text-gray-400 mb-4">Premium script description here</p>
+                <span class="bg-orange-500/30 text-orange-300 px-3 py-1 rounded-full text-sm border border-orange-500/50">PREMIUM</span>
+            `;
+            
+            container.appendChild(newCard);
+            alert(`Premium script card added! Access code: ${accessCode}`);
+        }
+        
+        // Initialize on page load
+        window.onload = checkOwnerLogin;
+    </script>
+</body>
+</html>
